@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} — Habr{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {% if profile_user.avatar %}
+            <img src="{{ profile_user.avatar.url }}" alt="{{ profile_user.username }}">
+            {% else %}
+            <span class="user-avatar-lg">{{ profile_user.username|make_list|first|upper }}</span>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-name">{{ profile_user.username }}</h1>
+            <span class="profile-role role-{{ profile_user.role }}">{{ profile_user.get_role_display }}</span>
+            <p class="profile-joined">Member since {{ profile_user.date_joined|date:"F d, Y" }}</p>
+            {% if profile_user.bio %}
+            <p class="profile-bio">{{ profile_user.bio }}</p>
+            {% endif %}
+            <div class="profile-stats-row">
+                <div class="profile-stat">
+                    <span class="stat-value">{{ profile_user.articles_count }}</span>
+                    <span class="stat-label">Articles</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h2 class="page-title">Author's Articles</h2>
+    </div>
+
+    <div class="articles-feed">
+        {% for article in articles %}
+            {% include 'includes/article_card.html' with article=article %}
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <h3>No articles written yet</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

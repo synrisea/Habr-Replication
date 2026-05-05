@@ -1,0 +1,55 @@
+{% load user_tags %}
+<article class="article-card" id="article-card-{{ article.id }}">
+    {% if article.image %}
+    <div class="article-card-image">
+        <a href="{% url 'articles:article_detail' slug=article.slug %}">
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" loading="lazy">
+        </a>
+    </div>
+    {% endif %}
+
+<div class="article-card-body">
+        <div class="article-meta">
+            <a href="{% url 'users:profile' username=article.author.username %}" class="article-author">
+                <span class="user-avatar-xs">{{ article.author.username|make_list|first|upper }}</span>
+                {{ article.author.username }}
+            </a>
+            <span class="meta-separator">•</span>
+            <time class="article-date" datetime="{{ article.created_at|date:'Y-m-d' }}">
+                {{ article.created_at|date:"M d, Y" }}
+            </time>
+            {% if article.category %}
+            <span class="meta-separator">•</span>
+            <a href="{% url 'articles:category_detail' slug=article.category.slug %}" class="article-category-badge">
+                {{ article.category.name }}
+            </a>
+            {% endif %}
+        </div>
+
+        <h2 class="article-card-title">
+            <a href="{% url 'articles:article_detail' slug=article.slug %}">{{ article.title }}</a>
+        </h2>
+
+        <p class="article-card-preview">{{ article.preview_text }}</p>
+
+        <div class="article-card-footer">
+            <div class="article-stats">
+                <span class="stat" title="Rating">
+                    Rating: {{ article.average_rating }}
+                </span>
+                <span class="stat" title="Likes">
+                    Likes: {{ article.likes_count }}
+                </span>
+                <span class="stat" title="Bookmarks">
+                    Bookmarks: {{ article.bookmarks_count }}
+                </span>
+                <span class="stat" title="Views">
+                    Views: {{ article.views_count }}
+                </span>
+            </div>
+            <a href="{% url 'articles:article_detail' slug=article.slug %}" class="btn btn-outline btn-xs">
+                Read more →
+            </a>
+        </div>
+    </div>
+</article>

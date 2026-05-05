@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} — Habr{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ page_title }}</h1>
+    {% if current_category %}
+    <p class="page-subtitle">All articles in "{{ current_category.name }}"</p>
+    {% endif %}
+</div>
+
+<div class="articles-feed">
+    {% for article in articles %}
+        {% include 'includes/article_card.html' with article=article %}
+    {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No articles found</h3>
+            <p>Be the first to share your thoughts!</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'articles:article_create' %}" class="btn btn-primary">Write an article</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+{% if articles.has_other_pages %}
+<nav class="pagination">
+    {% if articles.has_previous %}
+    <a href="?page={{ articles.previous_page_number }}" class="page-link">← Previous</a>
+    {% endif %}
+
+    <div class="page-numbers">
+        {% for num in articles.paginator.page_range %}
+            {% if articles.number == num %}
+            <span class="page-link active">{{ num }}</span>
+            {% elif num > articles.number|add:'-3' and num < articles.number|add:'3' %}
+            <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% if articles.has_next %}
+    <a href="?page={{ articles.next_page_number }}" class="page-link">Next →</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form_title }} — Habr{% endblock %}
+
+{% block extra_css %}
+{{ form.media }}
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card article-form-card">
+        <h1 class="form-title">{{ form_title }}</h1>
+
+        <form method="post" enctype="multipart/form-data" class="article-form" id="article-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group {% if field.errors %}has-error{% endif %}">
+                <div class="flex-between">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.name == 'content' %}
+                    <span class="viewer-trigger" onclick="toggleViewer()">Open Reader Mode</span>
+                    {% endif %}
+                </div>
+                {{ field }}
+                {% if field.help_text %}
+                <small class="form-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submit-article-btn">
+                    {% if article %}Save Changes{% else %}Publish{% endif %}
+                </button>
+                <a href="{% if article %}{% url 'articles:article_detail' slug=article.slug %}{% else %}{% url 'articles:article_list' %}{% endif %}"
+                    class="btn btn-outline">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="viewer-modal" id="markdown-viewer">
+    <div class="viewer-header">
+        <h2 class="auth-title" style="margin: 0; font-size: 18px;">Article Preview</h2>
+        <button class="viewer-close" onclick="toggleViewer()">Close Viewer</button>
+    </div>
+    <div class="viewer-content">
+        <div id="viewer-body" class="markdownx-preview">
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleViewer() {
+        const modal = document.getElementById('markdown-viewer');
+        const preview = document.querySelector('.markdownx-preview');
+        const viewerBody = document.getElementById('viewer-body');
+
+        if (modal.classList.contains('active')) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        } else {
+            if (preview) {
+                viewerBody.innerHTML = preview.innerHTML;
+            }
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+</script>
+
+<style>
+    .flex-between {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+{% endblock %}

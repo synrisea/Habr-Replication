@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load user_tags %}
+
+{% block title %}Moderation — Habr{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Article Moderation</h1>
+    <p class="page-subtitle">Articles pending approval</p>
+</div>
+
+<div class="pending-list">
+    {% for article in articles %}
+    <div class="pending-card" id="pending-{{ article.id }}">
+        <div class="pending-info">
+            <h3 class="pending-title">{{ article.title }}</h3>
+            <div class="article-meta">
+                <span class="article-author">
+                    <span class="user-avatar-xs">{{ article.author.username|make_list|first|upper }}</span>
+                    {{ article.author.username }}
+                </span>
+                <span class="meta-separator">•</span>
+                <time>{{ article.created_at|date:"M d, Y" }}</time>
+                {% if article.category %}
+                <span class="meta-separator">•</span>
+                <span class="article-category-badge">{{ article.category.name }}</span>
+                {% endif %}
+            </div>
+            <p class="pending-preview">{{ article.preview_text|truncatechars:200 }}</p>
+        </div>
+        <div class="pending-actions">
+            <a href="{% url 'articles:article_detail' slug=article.slug %}" class="btn btn-outline btn-sm">View</a>
+            <a href="{% url 'articles:approve_article' pk=article.pk %}" class="btn btn-success btn-sm">Approve</a>
+            <a href="{% url 'articles:reject_article' pk=article.pk %}" class="btn btn-danger btn-sm">Reject</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-icon">✨</div>
+        <h3>No articles pending moderation</h3>
+        <p>All clear!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

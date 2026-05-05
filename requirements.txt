@@ -1,0 +1,4 @@
+Django>=5.0
+Pillow
+python-dotenv
+psycopg2-binary

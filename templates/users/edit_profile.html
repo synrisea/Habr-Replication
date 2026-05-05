@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Profile Settings — Habr{% endblock %}
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <h1 class="form-title">Profile Settings</h1>
+        <div class="alert alert-info">
+            Please use the <a href="{% url 'users:settings' %}">updated settings page</a>.
+        </div>
+    </div>
+</div>
+{% endblock %}

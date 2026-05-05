@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete "{{ article.title }}" — Habr{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card form-card-sm">
+        <h1 class="form-title">Delete article?</h1>
+        <p class="confirm-text">
+            Are you sure you want to delete <strong>"{{ article.title }}"</strong>?
+            This action cannot be undone.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger" id="confirm-delete-btn">Yes, delete</button>
+                <a href="{% url 'articles:article_detail' slug=article.slug %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

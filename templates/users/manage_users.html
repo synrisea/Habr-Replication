@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load user_tags %}
+
+{% block title %}User Management — Habr{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">User Management</h1>
+</div>
+
+<div class="users-table-wrapper">
+    <table class="data-table" id="users-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users_list %}
+            <tr id="user-row-{{ u.id }}" class="{% if u.is_banned %}row-banned{% endif %}">
+                <td>
+                    <a href="{% url 'users:profile' username=u.username %}" class="table-user">
+                        <span class="user-avatar-xs">{{ u.username|make_list|first|upper }}</span>
+                        {{ u.username }}
+                    </a>
+                </td>
+                <td>{{ u.email }}</td>
+                <td>
+                    <span class="role-badge role-{{ u.role }}">{{ u.get_role_display }}</span>
+                </td>
+                <td>
+                    {% if u.is_banned %}
+                    <span class="status-badge status-banned">Banned</span>
+                    {% else %}
+                    <span class="status-badge status-active">Active</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                <td class="actions-cell">
+                    <a href="{% url 'users:toggle_ban' user_id=u.id %}"
+                       class="btn btn-xs {% if u.is_banned %}btn-success{% else %}btn-danger{% endif %}">
+                        {% if u.is_banned %}Unban{% else %}Ban{% endif %}
+                    </a>
+                    {% if user|is_superadmin %}
+                        {% if u.role == 'user' %}
+                        <a href="{% url 'users:set_role' user_id=u.id role='admin' %}" class="btn btn-xs btn-outline">
+                            Make Admin
+                        </a>
+                        {% elif u.role == 'admin' %}
+                        <a href="{% url 'users:set_role' user_id=u.id role='user' %}" class="btn btn-xs btn-outline">
+                            Remove Admin
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

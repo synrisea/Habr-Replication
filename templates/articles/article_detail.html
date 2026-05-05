@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load user_tags %}
+{% load markdown_extras %}
+
+{% block title %}{{ article.title }} — Habr{% endblock %}
+
+{% block content %}
+<article class="article-full" id="article-{{ article.id }}">
+    <div class="article-header">
+        <div class="article-meta-full">
+            <a href="{% url 'users:profile' username=article.author.username %}" class="article-author-full">
+                <span class="user-avatar-md">{{ article.author.username|make_list|first|upper }}</span>
+                <div>
+                    <span class="author-name">{{ article.author.username }}</span>
+                    <span class="author-role">{{ article.author.get_role_display }}</span>
+                </div>
+            </a>
+            <div class="article-info">
+                <time datetime="{{ article.created_at|date:'Y-m-d' }}">
+                    {{ article.created_at|date:"F d, Y, H:i" }}
+                </time>
+                {% if article.category %}
+                <a href="{% url 'articles:category_detail' slug=article.category.slug %}" class="article-category-badge">
+                    {{ article.category.name }}
+                </a>
+                {% endif %}
+                <span class="stat-inline">Views: {{ article.views_count }}</span>
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+            {% if user == article.author or user|is_admin_user %}
+            <div class="article-actions-top">
+                <a href="{% url 'articles:article_edit' slug=article.slug %}" class="btn btn-outline btn-sm">Edit</a>
+                <a href="{% url 'articles:article_delete' slug=article.slug %}" class="btn btn-danger btn-sm">Delete</a>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        {% if not article.is_published %}
+        <div class="alert alert-warning">
+            Wait! This article is not published yet and is pending moderation.
+        </div>
+        {% endif %}
+    </div>
+
+    <h1 class="article-title">{{ article.title }}</h1>
+
+    {% if article.image %}
+    <div class="article-image">
+        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+    </div>
+    {% endif %}
+
+    <div class="article-content">
+        {{ article.content|markdown }}
+    </div>
+
+    <div class="article-actions" id="article-actions">
+        <div class="rating-section">
+            <span class="rating-label">Rate article:</span>
+            <div class="star-rating" id="star-rating" data-slug="{{ article.slug }}">
+                {% for i in "12345" %}
+                <button class="star-btn {% if user_rating and user_rating >= forloop.counter %}active{% endif %}"
+                        data-score="{{ forloop.counter }}"
+                        {% if not user.is_authenticated %}disabled{% endif %}>
+                    ★
+                </button>
+                {% endfor %}
+            </div>
+            <span class="rating-value" id="rating-value">{{ article.average_rating }}</span>
+            <span class="rating-count" id="rating-count">({{ article.ratings_count }} ratings)</span>
+        </div>
+
+        <div class="reaction-section">
+            <button class="reaction-btn {% if user_reaction == 'like' %}active{% endif %}"
+                    id="like-btn"
+                    data-slug="{{ article.slug }}"
+                    data-type="like"
+                    {% if not user.is_authenticated %}disabled{% endif %}>
+                Like 👍 <span id="likes-count">{{ article.likes_count }}</span>
+            </button>
+            <button class="reaction-btn {% if user_reaction == 'dislike' %}active{% endif %}"
+                    id="dislike-btn"
+                    data-slug="{{ article.slug }}"
+                    data-type="dislike"
+                    {% if not user.is_authenticated %}disabled{% endif %}>
+                Dislike 👎 <span id="dislikes-count">{{ article.dislikes_count }}</span>
+            </button>
+        </div>
+
+        <div class="bookmark-section">
+            <button class="bookmark-btn {% if is_bookmarked %}active{% endif %}"
+                    id="bookmark-btn"
+                    data-slug="{{ article.slug }}"
+                    {% if not user.is_authenticated %}disabled{% endif %}>
+                {% if is_bookmarked %}★{% else %}☆{% endif %}
+                <span id="bookmark-text">{% if is_bookmarked %}In Favorites{% else %}To Bookmarks{% endif %}</span>
+            </button>
+        </div>
+    </div>
+</article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const csrfToken = '{{ csrf_token }}';
+        initArticleActions(csrfToken);
+    });
+</script>
+{% endblock %}

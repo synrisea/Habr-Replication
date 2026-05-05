@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings — Habr{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <h1 class="form-title">Account Settings</h1>
+
+        <form method="post" enctype="multipart/form-data" class="auth-form" id="settings-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group {% if field.errors %}has-error{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small class="form-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <span class="form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="save-settings-btn">Save Changes</button>
+                <a href="{% url 'users:profile' username=user.username %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

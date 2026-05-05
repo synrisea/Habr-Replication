@@ -1,0 +1,132 @@
+{% load static %}
+{% load user_tags %}
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Habr — news site for developers. Articles about Backend, Frontend, AI, Cyber Security and more.">
+    <title>{% block title %}Habr{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar" id="main-navbar">
+        <div class="container navbar-inner">
+            <a href="{% url 'articles:article_list' %}" class="navbar-logo">
+                <span class="logo-icon">H</span>
+                <span class="logo-text">Habr</span>
+            </a>
+
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="navbar-menu" id="navbar-menu">
+                <div class="navbar-links">
+                    <a href="{% url 'articles:article_list' %}" class="nav-link {% if active_nav == 'articles' %}active{% endif %}">
+                         Articles
+                    </a>
+                    <a href="{% url 'articles:popular' %}" class="nav-link {% if active_nav == 'popular' %}active{% endif %}">
+                         Popular
+                    </a>
+                    <div class="nav-dropdown">
+                        <a href="#" class="nav-link {% if active_nav == 'categories' %}active{% endif %}" id="categories-toggle">
+                             Categories <span class="dropdown-arrow">▾</span>
+                        </a>
+                        <div class="dropdown-menu" id="categories-dropdown">
+                            {% for cat in all_categories %}
+                            <a href="{% url 'articles:category_detail' slug=cat.slug %}" class="dropdown-item">
+                                 {{ cat.name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{% url 'users:authors' %}" class="nav-link {% if active_nav == 'authors' %}active{% endif %}">
+                         Authors
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'articles:favorites' %}" class="nav-link {% if active_nav == 'favorites' %}active{% endif %}">
+                         Favorites
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="navbar-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'articles:article_create' %}" class="btn btn-primary btn-sm" id="create-article-btn">
+                            Write
+                        </a>
+                        {% if user|is_admin_user %}
+                        <a href="{% url 'articles:pending_articles' %}" class="nav-link nav-link-badge" title="Moderation">
+                            🛡️
+                        </a>
+                        <a href="{% url 'users:manage_users' %}" class="nav-link" title="Users">
+                            👤
+                        </a>
+                        {% endif %}
+                        <div class="nav-dropdown">
+                            <a href="#" class="nav-link user-link" id="user-menu-toggle">
+                                <span class="user-avatar-sm">{{ user.username|make_list|first|upper }}</span>
+                                {{ user.username }}
+                                <span class="dropdown-arrow">▾</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right" id="user-dropdown">
+                                <a href="{% url 'users:profile' username=user.username %}" class="dropdown-item">Profile</a>
+                                <a href="{% url 'users:settings' %}" class="dropdown-item">Settings</a>
+                                <hr class="dropdown-divider">
+                                <a href="{% url 'users:logout' %}" class="dropdown-item dropdown-item-danger">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'users:login' %}" class="btn btn-outline btn-sm">Login</a>
+                        <a href="{% url 'users:register' %}" class="btn btn-primary btn-sm">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages-container">
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" id="alert-{{ forloop.counter }}">
+                {{ message }}
+                <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <span class="logo-icon logo-icon-sm">H</span>
+                    <span>Habr © 2026</span>
+                </div>
+                <div class="footer-links">
+                    <a href="{% url 'articles:article_list' %}">Articles</a>
+                    <a href="{% url 'articles:popular' %}">Popular</a>
+                    <a href="{% url 'users:authors' %}">Authors</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
